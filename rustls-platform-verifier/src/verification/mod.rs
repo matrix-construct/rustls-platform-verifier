@@ -3,15 +3,15 @@ use std::sync::Arc;
 
 #[cfg(all(
     any(unix, target_arch = "wasm32"),
-    not(target_os = "android"),
     not(target_vendor = "apple"),
+    any(not(target_os = "android"), feature = "termux"),
 ))]
 mod others;
 
 #[cfg(all(
     any(unix, target_arch = "wasm32"),
-    not(target_os = "android"),
     not(target_vendor = "apple"),
+    any(not(target_os = "android"), feature = "termux"),
 ))]
 pub use others::Verifier;
 
@@ -21,10 +21,10 @@ mod apple;
 #[cfg(target_vendor = "apple")]
 pub use apple::Verifier;
 
-#[cfg(target_os = "android")]
+#[cfg(all(target_os = "android", not(feature = "termux")))]
 pub(crate) mod android;
 
-#[cfg(target_os = "android")]
+#[cfg(all(target_os = "android", not(feature = "termux")))]
 pub use android::Verifier;
 
 #[cfg(windows)]
@@ -82,5 +82,5 @@ fn invalid_certificate(reason: impl Into<String>) -> rustls::Error {
 // See https://github.com/rustls/rustls-platform-verifier/issues/126#issuecomment-2306232794.
 const ALLOWED_EKUS: &[windows_sys::core::PCSTR] =
     &[windows_sys::Win32::Security::Cryptography::szOID_PKIX_KP_SERVER_AUTH];
-#[cfg(target_os = "android")]
+#[cfg(all(target_os = "android", not(feature = "termux")))]
 pub const ALLOWED_EKUS: &[&std::ffi::CStr] = &[c"1.3.6.1.5.5.7.3.1"];

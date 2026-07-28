@@ -23,6 +23,11 @@ dbg = []
 cert-logging = ["base64"]
 # Used for nicely documenting the Android-specific APIs. This feature is not stable.
 docsrs = ["jni", "once_cell"]
+# On Termux (and other Android environments where the Android platform verifier
+# is unavailable) the WebPKI/`rustls-native-certs` fallback verifier is used
+# instead of the JNI-based Android platform verifier. Enable with
+# `--features termux` (or again for non-Termux Android, simply omit it).
+termux = ["dep:rustls-native-certs"]
 
 [dependencies]
 rustls = { version = "0.23.27", default-features = false, features = ["std"] }
@@ -40,6 +45,7 @@ once_cell = "1.9"
 rustls-platform-verifier-android = { path = "../android-release-support", version = "0.1.0" }
 jni = { version = "0.22", default-features = false }
 webpki = { package = "rustls-webpki", version = "0.103", default-features = false }
+rustls-native-certs = { version = "0.8", optional = true } # Only enabled by the `termux` feature.
 android_logger = { version = "0.15", optional = true } # Only used during testing.
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]

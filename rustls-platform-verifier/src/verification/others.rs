@@ -84,9 +84,9 @@ impl Verifier {
 
         #[cfg(all(
             unix,
-            not(target_os = "android"),
             not(target_vendor = "apple"),
             not(target_arch = "wasm32"),
+            any(not(target_os = "android"), feature = "termux"),
         ))]
         {
             let result = rustls_native_certs::load_native_certs();
